@@ -48,9 +48,26 @@ Item {
         padding: Kirigami.Units.smallSpacing
         position: ToolBar.Footer
         hoverEnabled: true
+        palette.button: "#383838"
+        palette.buttonText: "#dedede"
+        palette.window: "#383838"
+        palette.windowText: "#dedede"
+        palette.highlight: "#e56d4f"
+        palette.highlightedText: "#ffffff"
         background: Rectangle {
-            color: Qt.alpha(Kirigami.Theme.backgroundColor, root.isFloating ? 0.8 : 1.0)
+            color: root.isFloating ? Qt.alpha("#383838", 0.96) : "#383838"
             radius: root.isFloating ? Kirigami.Units.cornerRadius : 0
+            border.width: root.isFloating ? 1 : 0
+            border.color: "#505050"
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 1
+                color: "#555555"
+                visible: !root.isFloating
+            }
         }
 
         Connections {
@@ -107,6 +124,21 @@ Item {
         ColumnLayout {
             spacing: 0
             anchors.fill: parent
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 14
+                Layout.leftMargin: Kirigami.Units.largeSpacing
+                Layout.rightMargin: Kirigami.Units.largeSpacing
+
+                HProgressBar {
+                    id: progressBar
+
+                    m_mpv: root.m_mpv
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 14
+                }
+            }
 
             RowLayout {
                 id: footerRow
@@ -213,15 +245,6 @@ Item {
                     }
                 }
 
-                HProgressBar {
-                    id: progressBar
-
-                    m_mpv: root.m_mpv
-
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 20
-                }
-
                 ToolButton {
                     id: mute
 
@@ -251,18 +274,10 @@ Item {
                     Layout.preferredHeight: 20
                 }
 
-                Loader {
-                    sourceComponent: togglePlaylistButton
-                    active: !PlaylistSettings.canToggleWithMouse && PlaylistSettings.position === "right"
-                    visible: active
-                    asynchronous: false
-                }
-            }
-
-            RowLayout {
                 LabelWithTooltip {
                     id: mediaTitleLabel
 
+                    visible: !root.isSmallSize
                     text: root.m_mpv.mediaTitle
                     font.pointSize: 9
                     toolTipText: root.m_mpv.mediaTitle
@@ -289,7 +304,15 @@ Item {
                         text: "000:00:00 / 000:00:00"
                     }
                 }
+
+                Loader {
+                    sourceComponent: togglePlaylistButton
+                    active: !PlaylistSettings.canToggleWithMouse && PlaylistSettings.position === "right"
+                    visible: active
+                    asynchronous: false
+                }
             }
+
         }
 
         function setState() : void {

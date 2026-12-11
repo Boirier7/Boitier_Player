@@ -20,6 +20,7 @@ Page {
     property int buttonSize: Kirigami.Units.iconSizes.small
     property int edge: Qt.RightEdge
     property real customWidth: 260
+    property color surfaceColor: Kirigami.Theme.backgroundColor
 
     property alias pageContent: pageContent.data
 
@@ -36,7 +37,7 @@ Page {
 
     Rectangle {
         anchors.fill: parent
-        color: Kirigami.Theme.backgroundColor
+        color: root.surfaceColor
 
         // Playlist and Transcript override this Item
         Item {

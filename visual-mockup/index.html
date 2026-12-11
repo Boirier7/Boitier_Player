@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Maquette statique — Haruna</title>
+  <style>
+    @font-face {
+      font-family: "Quicksand";
+      src: url("./Quicksand-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: dark;
+      --canvas: #242424;
+      --surface: #2c2c2c;
+      --panel: #383838;
+      --panel-top: #333333;
+      --line: #4a4a4a;
+      --text: #d7d7d7;
+      --muted: #929292;
+      --accent: #e56d4f;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: #181818;
+      color: var(--text);
+      font: 13px/1.35 "Quicksand", "Noto Sans", "Segoe UI", sans-serif;
+      display: grid;
+      place-items: center;
+    }
+    .notice {
+      position: fixed; z-index: 5; top: 9px; left: 50%; transform: translateX(-50%);
+      padding: 5px 12px; border: 1px solid #505050; border-radius: 20px;
+      color: #c7c7c7; background: #222; font-size: 11px; letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .window {
+      width: min(100vw, 1600px); height: min(100dvh - 38px, 1000px);
+      min-height: 440px; display: flex; flex-direction: column; overflow: hidden;
+      background: var(--canvas); border: 1px solid #454545; border-radius: 7px;
+      box-shadow: 0 22px 70px #0009;
+    }
+    .native-titlebar {
+      height: 34px; flex: 0 0 34px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 9px 0 14px;
+      background: #303030; border-bottom: 1px solid #202020; color: #c9c9c9;
+      user-select: none;
+    }
+    .window-title { display: flex; align-items: center; gap: 9px; font-size: 12px; }
+    .app-mark { width: 15px; height: 15px; border: 2px solid #9c9c9c; border-radius: 5px 5px 5px 2px; transform: rotate(-8deg); }
+    .window-actions { display: flex; gap: 2px; height: 100%; align-items: center; }
+    .window-actions span { width: 28px; height: 24px; display: grid; place-items: center; color: #aaa; }
+    .window-actions .close:hover { background: #b7473d; color: white; }
+    .app-header {
+      height: 40px; flex: 0 0 40px; display: flex; align-items: center; gap: 5px;
+      padding: 0 12px; background: var(--surface); border-bottom: 1px solid #444;
+    }
+    .brand { font-size: 15px; font-weight: 700; letter-spacing: -.03em; margin: 0 10px 0 2px; color: #e5e5e5; }
+    .brand span { color: var(--accent); font-weight: 600; }
+    .separator { height: 20px; border-left: 1px solid #4c4c4c; margin: 0 5px; }
+    .tool {
+      min-width: 30px; height: 29px; padding: 0 7px; display: inline-flex; gap: 7px;
+      align-items: center; justify-content: center; border: 0; border-radius: 4px;
+      background: transparent; color: #c9c9c9; font: inherit; cursor: default;
+    }
+    .tool:hover { background: #494949; }
+    .tool .label { color: #bbb; font-size: 12px; }
+    .spacer { flex: 1; }
+    .content { min-height: 0; flex: 1; display: flex; position: relative; }
+    .content.playlist-closed .playlist { display: none; }
+    .content.playlist-closed .video { flex: 1; }
+    .video {
+      flex: 1; min-width: 0; display: grid; place-items: center;
+      background: var(--canvas); position: relative;
+    }
+    .empty-state { text-align: center; color: #575757; transform: translateY(-5px); user-select: none; }
+    .empty-logo { position: relative; width: 84px; height: 72px; margin: 0 auto 15px; opacity: .4; }
+    .empty-logo .ring { position: absolute; width: 55px; height: 55px; left: 15px; top: 14px; border: 12px solid #696969; border-radius: 50%; }
+    .empty-logo .dot { position: absolute; border-radius: 50%; background: #696969; }
+    .empty-logo .d1 { width: 15px; height: 15px; left: 2px; top: 9px; }
+    .empty-logo .d2 { width: 18px; height: 18px; left: 19px; top: 0; }
+    .empty-logo .d3 { width: 17px; height: 17px; left: 42px; top: 1px; }
+    .empty-logo .d4 { width: 13px; height: 13px; left: 64px; top: 10px; }
+    .empty-name { font-size: 24px; font-weight: 700; letter-spacing: -.035em; color: #666; }
+    .empty-help { margin-top: 7px; color: #707070; font-size: 12px; }
+    .playlist {
+      width: clamp(300px, 24vw, 360px); flex: 0 0 clamp(300px, 24vw, 360px);
+      min-height: 0; display: flex; flex-direction: column; background: var(--panel);
+      border-left: 1px solid #4a4a4a;
+    }
+    .playlist-head {
+      height: 38px; flex: 0 0 38px; padding: 0 13px 0 16px; display: flex;
+      align-items: center; justify-content: space-between; background: var(--panel-top);
+      border-bottom: 1px solid #4a4a4a; color: #aaa;
+    }
+    .playlist-name { font-size: 12px; color: #b9b9b9; }
+    .close-panel { border: 0; background: transparent; padding: 2px 4px; font-size: 18px; line-height: 1; color: #aaa; cursor: pointer; }
+    .close-panel:hover { color: white; }
+    .playlist-tools {
+      height: 38px; flex: 0 0 38px; display: flex; align-items: center; gap: 4px;
+      padding: 0 10px; background: #353535; border-bottom: 1px solid #444;
+    }
+    .playlist-tools .tool { width: 29px; min-width: 29px; height: 27px; padding: 0; color: #aaa; }
+    .playlist-tools .tool:first-child { margin-left: auto; }
+    .playlist-body { flex: 1; min-height: 0; position: relative; }
+    .empty-list { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #969696; }
+    .empty-list .list-glyph { margin: 0 auto 10px; color: #757575; }
+    .empty-list small { margin-top: 5px; color: #858585; font-size: 11px; }
+    .playlist-footer {
+      height: 42px; flex: 0 0 42px; display: flex; align-items: center; gap: 5px;
+      padding: 0 11px; border-top: 1px solid #4a4a4a; background: #343434;
+    }
+    .playlist-footer .tool { min-width: 26px; width: 26px; padding: 0; color: #aaa; }
+    .playlist-footer .grow { flex: 1; }
+    .transport {
+      flex: 0 0 78px; background: #383838; border-top: 1px solid #515151;
+      display: flex; flex-direction: column; padding: 0 17px 5px;
+    }
+    .seek-row { height: 18px; flex: 0 0 18px; display: flex; align-items: center; gap: 8px; }
+    .seek-time { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
+    .seek-time.current { color: var(--accent); }
+    .seek-track { height: 3px; flex: 1; border-radius: 3px; background: #595959; position: relative; }
+    .seek-track::before { content: ""; height: 100%; width: 2%; display: block; background: var(--accent); border-radius: inherit; }
+    .seek-track::after { content: ""; position: absolute; left: 2%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); }
+    .controls-row { flex: 1; display: flex; align-items: center; gap: 4px; min-height: 0; }
+    .controls-row .tool { height: 34px; min-width: 32px; }
+    .controls-row .play { font-size: 23px; min-width: 38px; }
+    .control-separator { height: 20px; border-left: 1px solid #555; margin: 0 7px; }
+    .vol-track { width: 56px; height: 3px; background: #626262; position: relative; border-radius: 3px; }
+    .vol-track::before { content: ""; width: 68%; height: 100%; display: block; background: #c9c9c9; border-radius: 3px; }
+    .right-controls { display: flex; gap: 4px; margin-left: auto; }
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .play svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+    @media (max-width: 760px) {
+      .playlist { width: 280px; flex-basis: 280px; }
+      .tool .label, .brand { display: none; }
+      .app-header { gap: 2px; }
+      .transport { padding-inline: 9px; }
+      .vol-track, .control-separator { display: none; }
+    }
+    @media (max-width: 560px) {
+      .content:not(.playlist-closed) .playlist { width: 235px; flex-basis: 235px; }
+      .playlist-tools { display: none; }
+      .window-title { font-size: 11px; }
+      .controls-row .right-controls .tool:nth-child(-n+2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="notice">MAQUETTE VISUELLE · seul le volet de lecture est interactif</div>
+  <main class="window" aria-label="Maquette de lecteur vidéo Haruna">
+    <div class="native-titlebar">
+      <div class="window-title"><span class="app-mark"></span><span>Haruna</span></div>
+      <div class="window-actions" aria-hidden="true"><span>−</span><span>□</span><span class="close">×</span></div>
+    </div>
+    <header class="app-header">
+      <div class="brand">Haruna</div>
+      <button class="tool" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M14 5v5h6M8 15h8"/></svg><span class="label">Ouvrir</span></button>
+      <button class="tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span class="label">URL</span></button>
+      <span class="separator"></span>
+      <button class="tool" title="Sous-titres"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4m2 0h4M7 14h3m3 0h4"/></svg></button>
+      <button class="tool" title="Pistes audio"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg></button>
+      <div class="spacer"></div>
+      <button class="tool" title="Paramètres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1 1.7 1.7 0 0 0-1.2.5l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 .4-2.6l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 2.6.4l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2v3.4z"/></svg></button>
+    </header>
+    <section class="content playlist-closed" id="playerContent">
+      <section class="video" aria-label="Zone vidéo vide">
+        <div class="empty-state">
+          <div class="empty-logo" aria-hidden="true"><i class="ring"></i><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><i class="dot d4"></i></div>
+          <div class="empty-name">Haruna</div>
+          <div class="empty-help">Ouvre un fichier vidéo pour commencer</div>
+        </div>
+      </section>
+      <aside class="playlist" aria-label="Liste de lecture">
+        <div class="playlist-head"><span class="playlist-name">Liste de lecture</span><button class="close-panel" id="closePlaylist" aria-label="Masquer la liste">×</button></div>
+        <div class="playlist-tools">
+          <button class="tool" title="Rechercher"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+          <button class="tool" title="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="tool" title="Trier"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h8M8 19h4M4 4v16m0 0 3-3m-3 3-3-3"/></svg></button>
+        </div>
+        <div class="playlist-body"><div class="empty-list"><svg class="list-glyph" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>La liste est vide</span><small>Ajoute des fichiers ou dépose-les ici</small></div></div>
+        <div class="playlist-footer">
+          <button class="tool" title="Lecture aléatoire"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M4 4l5 5m3 6 4 4"/></svg></button>
+          <div class="grow"></div>
+          <button class="tool" title="Ajouter des fichiers"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="tool" title="Retirer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button class="tool" title="Ouvrir un dossier"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        </div>
+      </aside>
+    </section>
+    <footer class="transport">
+      <div class="seek-row"><span class="seek-time current">00:00:00</span><div class="seek-track"></div><span class="seek-time">00:00:00</span></div>
+      <div class="controls-row">
+        <button class="tool play" title="Lecture / pause"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></button>
+        <button class="tool" title="Précédent"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 6l-10 6 10 6z"/></svg></button>
+        <button class="tool" title="Suivant"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 6l10 6-10 6z"/></svg></button>
+        <span class="control-separator"></span>
+        <button class="tool" title="Volume"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a5 5 0 0 1 0 6"/></svg></button>
+        <span class="vol-track"></span><span class="seek-time">70%</span>
+        <div class="right-controls">
+          <button class="tool" title="Sous-titres"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4m2 0h4M7 14h3m3 0h4"/></svg></button>
+          <button class="tool" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+          <button class="tool" id="togglePlaylist" title="Afficher / masquer la liste" aria-label="Afficher la liste de lecture" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M17 9l3 3-3 3"/></svg></button>
+        </div>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const content = document.getElementById("playerContent");
+    const toggle = document.getElementById("togglePlaylist");
+    const close = document.getElementById("closePlaylist");
+    function setPlaylistVisible(visible) {
+      content.classList.toggle("playlist-closed", !visible);
+      toggle.setAttribute("aria-pressed", String(visible));
+      toggle.setAttribute("aria-label", visible ? "Masquer la liste de lecture" : "Afficher la liste de lecture");
+    }
+    toggle.addEventListener("click", () => setPlaylistVisible(content.classList.contains("playlist-closed")));
+    close.addEventListener("click", () => setPlaylistVisible(false));
+  </script>
+</body>
+</html>

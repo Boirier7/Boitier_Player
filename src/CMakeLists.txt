@@ -46,6 +46,14 @@ qt_add_resources(haruna animations
         ../data/animations/192-haruna-animation-sliding.png
 )
 
+qt_add_resources(haruna fonts
+    PREFIX "/data/fonts"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/../data/fonts"
+    FILES
+        ../data/fonts/Quicksand-Variable.ttf
+        ../data/fonts/Quicksand-OFL.txt
+)
+
 qt6_add_shaders(haruna
     URI org.kde.haruna
     VERSION 1.0

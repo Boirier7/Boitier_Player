@@ -23,7 +23,7 @@
       <default>false</default>
     </entry>
     <entry name="OverlayVideo" type="bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="ShowThumbnails" type="bool">
       <default>false</default>
@@ -56,7 +56,7 @@
       <default>false</default>
     </entry>
     <entry name="PlaylistWidth" type="Double">
-      <default>450.0</default>
+      <default>350.0</default>
     </entry>
   </group>
 </kcfg>

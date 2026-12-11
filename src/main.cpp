@@ -6,6 +6,8 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QFont>
+#include <QFontDatabase>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -56,6 +58,13 @@ int main(int argc, char *argv[])
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE") && !handledByQPT) {
         QQuickStyle::setStyle(u"org.kde.desktop"_s);
         QQuickStyle::setFallbackStyle(u"Fusion"_s);
+    }
+
+    const int interfaceFontId = QFontDatabase::addApplicationFont(u":/data/fonts/Quicksand-Variable.ttf"_s);
+    if (interfaceFontId >= 0 && QFontDatabase::applicationFontFamilies(interfaceFontId).contains(u"Quicksand"_s)) {
+        QFont interfaceFont = qApplication.font();
+        interfaceFont.setFamily(u"Quicksand"_s);
+        qApplication.setFont(interfaceFont);
     }
 
     auto *application = Application::instance();

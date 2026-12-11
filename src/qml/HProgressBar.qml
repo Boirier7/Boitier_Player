@@ -73,7 +73,7 @@ RowLayout {
 
         background: Rectangle {
             id: progressBarBG
-            color: Kirigami.Theme.alternateBackgroundColor
+            color: "#555555"
             scale: slider.mirrored ? -1 : 1
 
             Rectangle {
@@ -108,7 +108,7 @@ RowLayout {
             Rectangle {
                 width: slider.position * parent.width
                 height: parent.height
-                color: Kirigami.Theme.highlightColor
+                color: "#e56d4f"
             }
 
             Rectangle {

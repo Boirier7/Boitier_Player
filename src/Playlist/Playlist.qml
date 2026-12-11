@@ -34,6 +34,16 @@ ResizeablePage {
 
     edge: PlaylistSettings.position === "right" ? Qt.RightEdge : Qt.LeftEdge
     customWidth: PlaylistSettings.playlistWidth
+    surfaceColor: "#383838"
+    palette.window: "#383838"
+    palette.windowText: "#d7d7d7"
+    palette.base: "#383838"
+    palette.alternateBase: "#424242"
+    palette.text: "#d7d7d7"
+    palette.button: "#333333"
+    palette.buttonText: "#d7d7d7"
+    palette.highlight: "#e56d4f"
+    palette.highlightedText: "#ffffff"
     width: limitWidth(customWidth * fsScale)
 
     function limitWidth(pWidth) {
@@ -71,6 +81,20 @@ ResizeablePage {
         id: toolbar
 
         visible: PlaylistSettings.showToolbar
+        palette.button: "#333333"
+        palette.buttonText: "#d7d7d7"
+        palette.window: "#333333"
+        palette.windowText: "#d7d7d7"
+        background: Rectangle {
+            color: "#333333"
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: "#4a4a4a"
+            }
+        }
 
         topPadding: 1
         padding: Kirigami.Units.smallSpacing
@@ -118,6 +142,24 @@ ResizeablePage {
                         text: KI18n.i18nc("@action:button", "Add new playlist")
                         delay: HarunaApp.isAltKeyPressed ? 0 : Kirigami.Units.toolTipDelay
                         visible: addPlaylistButton.hovered
+                                 && (GeneralSettings.showExplanatoryToolTips || HarunaApp.isAltKeyPressed)
+                    }
+                }
+
+                ToolButton {
+                    id: closePlaylistButton
+
+                    action: HarunaApp.actions.togglePlaylistAction
+                    icon.name: "window-close"
+                    icon.width: root.buttonSize
+                    icon.height: root.buttonSize
+                    focusPolicy: Qt.NoFocus
+                    display: AbstractButton.IconOnly
+
+                    ToolTip {
+                        text: KI18n.i18nc("@action:button", "Hide playlist")
+                        delay: HarunaApp.isAltKeyPressed ? 0 : Kirigami.Units.toolTipDelay
+                        visible: closePlaylistButton.hovered
                                  && (GeneralSettings.showExplanatoryToolTips || HarunaApp.isAltKeyPressed)
                     }
                 }

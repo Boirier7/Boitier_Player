@@ -25,6 +25,27 @@ ToolBar {
     property int buttonSize: isSmallSize ? Kirigami.Units.iconSizes.small : Kirigami.Units.iconSizes.smallMedium
 
     position: ToolBar.Header
+    implicitHeight: 38
+    padding: 2
+    palette.button: "#2c2c2c"
+    palette.buttonText: "#d7d7d7"
+    palette.window: "#2c2c2c"
+    palette.windowText: "#d7d7d7"
+    palette.highlight: "#e56d4f"
+    palette.highlightedText: "#ffffff"
+
+    background: Rectangle {
+        color: "#2c2c2c"
+        border.width: 0
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: "#444444"
+        }
+    }
+
     state: {
         const mainWindow = Window.window as Main
         if (!mainWindow.isFullScreen() && GeneralSettings.showHeader) {

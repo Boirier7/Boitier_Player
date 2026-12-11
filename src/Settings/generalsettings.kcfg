@@ -12,7 +12,7 @@
   <include>QStandardPaths</include>
   <group name="General">
     <entry name="ShowMenuBar" type="bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="ShowHeader" type="bool">
       <default>true</default>

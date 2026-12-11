@@ -90,7 +90,8 @@ ApplicationWindow {
     height: 600
     minimumWidth: 400
     minimumHeight: 200
-    color: Kirigami.Theme.backgroundColor
+    // Neutral dark canvas inspired by the compact desktop-player layout.
+    color: "#242424"
 
     Component.onCompleted: {
         HarunaApp.setupEventFilter(appWindow)
